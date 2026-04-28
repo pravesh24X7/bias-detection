@@ -1,0 +1,106 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/data/make_dataset.py
+    deps:
+    - path: data/raw/adult.csv
+      hash: md5
+      md5: 46a9b0988c83b02d27640bf9ced3ab95
+      size: 5326368
+    - path: src/data/make_dataset.py
+      hash: md5
+      md5: 2d25f870e97d7ef47276917786974916
+      size: 522
+    outs:
+    - path: data/interim/cleaned.csv
+      hash: md5
+      md5: 587d809f3e3d3be2464e97ef4f407194
+      size: 4820094
+  features:
+    cmd: python src/features/build_features.py
+    deps:
+    - path: data/interim/cleaned.csv
+      hash: md5
+      md5: 587d809f3e3d3be2464e97ef4f407194
+      size: 4820094
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 667d61aa1a72b2d5c2066934f91c42b7
+      size: 711
+    outs:
+    - path: data/processed/processed.csv
+      hash: md5
+      md5: 5687612ba2db1e083e984c189e4c9b47
+      size: 9404690
+  train:
+    cmd: python src/models/train_model.py
+    deps:
+    - path: data/processed/processed.csv
+      hash: md5
+      md5: 5687612ba2db1e083e984c189e4c9b47
+      size: 9404690
+    - path: src/models/train_model.py
+      hash: md5
+      md5: 36eb1f6c182724ad9de143f375aecbd0
+      size: 1434
+    outs:
+    - path: models/logreg.joblib
+      hash: md5
+      md5: 8df472cf54448d9cd7ecc12d7590d31a
+      size: 4223
+    - path: models/rf.joblib
+      hash: md5
+      md5: 6604741d5d6498ddc5f4c5dfddf4e3c4
+      size: 89593289
+    - path: models/svc.joblib
+      hash: md5
+      md5: d294a6e2d4e7d8707530c7d52f27e7b1
+      size: 8613963
+    - path: models/xgb.joblib
+      hash: md5
+      md5: c19db731843b9b21ccbeda1b49db6338
+      size: 280328
+  evaluate:
+    cmd: python src/models/evaluate_model.py
+    deps:
+    - path: data/processed/processed.csv
+      hash: md5
+      md5: 5687612ba2db1e083e984c189e4c9b47
+      size: 9404690
+    - path: models/
+      hash: md5
+      md5: 8c084f21001f386aea0052ab470f9aa2.dir
+      size: 1625892857
+      nfiles: 11
+    - path: src/models/evaluate_model.py
+      hash: md5
+      md5: 19291f0820860538c37b8ae267a71f86
+      size: 5459
+  mitigate:
+    cmd: python src/models/mitigate_model.py
+    deps:
+    - path: data/processed/processed.csv
+      hash: md5
+      md5: 5687612ba2db1e083e984c189e4c9b47
+      size: 9404690
+    - path: src/models/mitigate_model.py
+      hash: md5
+      md5: c1ee753ebd409ec35d8ce5069eb37510
+      size: 1410
+    outs:
+    - path: models/logreg_fair.joblib
+      hash: md5
+      md5: 6b4d6933c074c913966cabe9dc2a4e94
+      size: 7557647
+    - path: models/rf_fair.joblib
+      hash: md5
+      md5: 94412942629ae9487b8fb55913accf72
+      size: 1118703983
+    - path: models/svc_fair.joblib
+      hash: md5
+      md5: 2eab51cc9ca887b86a5a8e43c6b9b5be
+      size: 376971279
+    - path: models/xgb_fair.joblib
+      hash: md5
+      md5: 8888acad8f0919aba6f1b00fb42e8b69
+      size: 16610463

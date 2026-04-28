@@ -1,0 +1,45 @@
+stages:
+  prepare:
+    cmd: python src/data/make_dataset.py
+    deps:
+      - src/data/make_dataset.py
+      - data/raw/adult.csv
+    outs:
+      - data/interim/cleaned.csv
+
+  features:
+    cmd: python src/features/build_features.py
+    deps:
+      - src/features/build_features.py
+      - data/interim/cleaned.csv
+    outs:
+      - data/processed/processed.csv
+
+  train:
+    cmd: python src/models/train_model.py
+    deps:
+      - src/models/train_model.py
+      - data/processed/processed.csv
+    outs:
+      - models/logreg.joblib
+      - models/rf.joblib
+      - models/svc.joblib
+      - models/xgb.joblib
+
+  mitigate:
+    cmd: python src/models/mitigate_model.py
+    deps:
+      - src/models/mitigate_model.py
+      - data/processed/processed.csv
+    outs:
+      - models/logreg_fair.joblib
+      - models/rf_fair.joblib
+      - models/svc_fair.joblib
+      - models/xgb_fair.joblib
+
+  evaluate:
+    cmd: python src/models/evaluate_model.py
+    deps:
+      - src/models/evaluate_model.py
+      - models/
+      - data/processed/processed.csv
